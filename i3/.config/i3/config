@@ -282,7 +282,7 @@ exec --no-startup-id element-desktop --password-store="gnome-libsecret"
 exec --no-startup-id keepassxc
 exec_always --no-startup-id feh --bg-scale /home/$USER/Pictures/Wallpapers/3sUrMn0.jpg
 exec --no-startup-id emacsclient
-exec --no-startup-id betterbird
+#exec --no-startup-id betterbird
 exec --no-startup-id zotero
 exec --no-startup-id /usr/lib/gsd-xsettings
 
@@ -307,5 +307,7 @@ bindsym $mod+Shift+y move workspace to output left
 bindsym $mod+Shift+o move workspace to output right
 bindsym $mod+Shift+u move workspace to output down
 bindsym $mod+Shift+i move workspace to output up
+
+bindsym $mod+Mod1+e exec rofimoji --selector fuzzel --action type
 
 
