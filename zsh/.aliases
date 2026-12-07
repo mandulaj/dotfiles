@@ -34,7 +34,9 @@ alias ssvpn='yes | sudo surfshark-vpn attack'
 alias open='nautilus . &'
 
 # Swap File helpers
+# @doc Enable swap file
 alias swon='sudo swapon -a'
+# @doc Disable swap file
 alias swoff='sudo swapoff -a'
 
 
@@ -43,22 +45,27 @@ alias swoff='sudo swapoff -a'
 alias cp='cp -i --reflink=auto '
 
 alias bdu='btrfs fi du --si -s'
+# @doc Show BTRFS filesystem usage in human-readable format
 alias bdf='btrfs fi usage --si -T'
 alias bss='sudo btrfs sub show'
 alias bls='sudo btrfs sub list'
+# @doc Show BTRFS filesystem usage in human-readable format
 alias bcs='sudo compsize -x'
 
 alias snaphome='snapper -c home'
 alias snapls='snapper -c home list --columns number,type,pre-number,date'
 
+# @doc Show disk usage of files and directories in human-readable format, sorted by size
 alias dus='du -sch $(ls -A) | sort -h'
 
 alias ncdu='ncdu --color=dark'
 
 # RSYNC
+# @doc Rsync with human-readable sizes, preserve permissions, show progress and stats
 alias rs='rsync -ahPX --stats --info=progress2'
 
 # SSH Tmux new session
+# @doc SSH into a host and start a new tmux session
 alias sshn='ssh -P new'
 alias ssn='ssh -P new'
 alias vssh='ssh -P eth'
@@ -82,7 +89,7 @@ alias sc='systemctl'
 alias ssc='sudo systemctl'
 alias sudo='sudo '
 alias diff=colordiff
-alias mytools='pygmentize -O style=native $HOME/Documents/Personal/Cheatsheets/commands/1_my_tools.md'
+#alias mytools='pygmentize -O style=native $HOME/Documents/Personal/Cheatsheets/commands/1_my_tools.md'
 alias mt=mytools
 
 #git
@@ -144,3 +151,6 @@ alias convert='magick'
 
 alias act='source .venv/bin/activate'
 alias deact='deactivate'
+
+# @doc Compute the size of a git repository excluding untracked and ignored files.``
+alias gitdu="du -sch --exclude-from=<(git ls-files --others --ignored --exclude-standard --directory | sed 's|^|./|; s|/$||')"
