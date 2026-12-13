@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+import os, re, sys
+from pathlib import Path
+
+ROOTS = [Path("~/.aliases"), Path("~/.functions")]
+BIN_DIR = Path("~/.dotfiles/bin").expanduser()
+
+DOC_RE = re.compile(r"#\s*@doc\s+(.+)$")
+SRC_RE = re.compile(r'^\s*(?:source|\.)\s+["\']?([^"\'\s#]+)["\']?')
+ALIAS_RE = re.compile(r"^\s*alias\s+([a-zA-Z0-9_.-]+)=")
+FUNC_RE = re.compile(r"^\s*(?:function\s+)?([a-zA-Z0-9_-]+)\s*\(\s*\)|^\s*function\s+([a-zA-Z0-9_-]+)\b")
+
+entries, visited = [], set()
+
+def scan_shell_file(path: Path):
+    path = Path(os.path.expandvars(str(path))).expanduser().resolve()
+    if path in visited or not path.is_file():
+        return
+    visited.add(path)
+
+    pending_doc = None
+    for line in path.read_text(errors="ignore").splitlines():
+        if m := SRC_RE.match(line):
+            scan_shell_file(Path(m.group(1)))
+            pending_doc = None
+            continue
+
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            if m := DOC_RE.search(stripped):
+                pending_doc = m.group(1).strip()
+            continue
+
+        inline = DOC_RE.search(line)
+        doc = inline.group(1).strip() if inline else pending_doc
+
+        if m := ALIAS_RE.match(line):
+            if doc:
+                entries.append((m.group(1), "alias", doc))
+        elif m := FUNC_RE.match(line):
+            if doc:
+                entries.append((m.group(1) or m.group(2), "func", doc))
+
+        pending_doc = None
+
+def scan_bin_dir(directory: Path):
+    if not directory.is_dir():
+        return
+    for p in sorted(directory.iterdir()):
+        if not (p.is_file() and os.access(p, os.X_OK)):
+            continue
+        with p.open(errors="ignore") as f:
+            for _, line in zip(range(15), f):
+                if m := DOC_RE.search(line):
+                    entries.append((p.name, "bin", m.group(1).strip()))
+                    break
+
+for r in ROOTS:
+    scan_shell_file(r)
+scan_bin_dir(BIN_DIR)
+
+query = " ".join(sys.argv[1:]).lower()
+filtered = [e for e in sorted(entries) if not query or query in f"{e[0]} {e[1]} {e[2]}".lower()]
+
+if not filtered:
+    sys.exit(0)
+
+w_name = max(len(e[0]) for e in filtered)
+for name, kind, doc in filtered:
+    print(f"\033[1;36m{name:<{w_name}}\033[0m  \033[2m[{kind:<5}]\033[0m  {doc}")
